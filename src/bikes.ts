@@ -231,7 +231,7 @@ function torso(k: Kit, suit: number) {
 const face = (k: Kit) => k.ball(k.trim, SKIN, 0.146, { y: 0.7 }).ball(k.trim, shade(SKIN, 0.9), 0.024, { y: 0.685, z: 0.148 })
 function helmet(k: Kit, stripe: number) {
   k.ball(k.paint, BODY, 0.172, { y: 0.72, sz: 1.08 }).loft(k.paint, BODY, [[0.0, 0.62, 0.12, 0.06], [0.1, 0.62, 0.115, 0.055], [0.19, 0.63, 0.06, 0.045]], 2.6) // with a chin guard
-  k.trim.add(new SphereGeometry(0.176, 16, 7, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.39, Math.PI * 0.19), BLACK, { y: 0.72, sz: 1.09 }); k.soft(k.trim, 0xff9d2e, 0.21, 0.055, 0.02, { y: 0.735, z: 0.183 }, 0.009)
+  k.trim.add(new SphereGeometry(0.176, 16, 7, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.39, Math.PI * 0.19), BLACK, { y: 0.72, sz: 1.09 }); k.trim.add(new SphereGeometry(0.179, 16, 5, Math.PI * 0.27, Math.PI * 0.46, Math.PI * 0.42, Math.PI * 0.13), 0xff9d2e, { y: 0.72, sz: 1.09 })
   k.trim.add(new TorusGeometry(0.176, 0.006, 6, 24, Math.PI).scale(1, 1, 7).rotateY(Math.PI / 2), stripe, { y: 0.725, sz: 1.06 }); k.soft(k.paint, BODY, 0.24, 0.018, 0.16, { y: 0.83, z: 0.2, rx: 0.12 }, 0.008)
 }
 
@@ -259,7 +259,7 @@ function bone(l: number, [a, b]: [number, number], colour: Colour, extra?: (k: K
 const boot = (k: Kit, steel: boolean, colour: Colour = BLACK) => { k.soft(k.trim, colour, 0.1, 0.09, 0.26, { y: 0.03, z: 0.05 }, 0.035).rod([0, 0.04, -0.03], [0, 0.2, -0.03], 0.058, colour, k.trim, 0.068); for (const y of [0.1, 0.16]) k.soft(k.trim, STEEL, 0.125, 0.018, 0.1, { y, z: -0.02 }, 0.007); if (steel) k.soft(k.trim, CHROME, 0.112, 0.03, 0.275, { y: -0.018, z: 0.05 }, 0.013) }
 
 interface Part { paint: BufferGeometry; trim: BufferGeometry; badges: BufferGeometry; lamp?: BufferGeometry; tail?: BufferGeometry }
-interface Built { frame: Part; fork: Part; rider: Part; wheel: BufferGeometry; upper: BufferGeometry; lower: BufferGeometry; thigh: BufferGeometry; shin: BufferGeometry; boot: BufferGeometry }
+interface Built { frame: Part; fork: Part; rider: Part; right: Part; wheel: BufferGeometry; upper: BufferGeometry; lower: BufferGeometry; thigh: BufferGeometry; shin: BufferGeometry; boot: BufferGeometry }
 const built = new Map<Model, Built>() // each bike is only made once; its colour and number are added when it's drawn
 const LEGS: Record<Model, number> = { shovel: SUIT, flo: 0x33353f, gaffer: 0x4c4a3f, nonna: 0x5a4a78 }, SLEEVES: Record<Model, number> = { shovel: SUIT, flo: 0xf3ead6, gaffer: 0x6b4429, nonna: 0x8d5bd1 }
 function build(id: Model) {
@@ -274,15 +274,14 @@ function build(id: Model) {
       return p
     }
     const [arm, fore] = BONES.arm, [thigh, shin] = BONES.leg, legs = LEGS[id], sleeve = SLEEVES[id]
-    const frame = part(k => { // the right foot never leaves its peg, so that leg is part of the bike
-      FRAMES[id](k, s)
+    const right = part(k => { // the right foot never leaves its peg, so that leg is all one piece
       const hip: V = [-0.09, s.hips[0], s.hips[1]], foot: V = [-s.peg[0], s.peg[1] + 0.1, s.peg[2] - 0.03], knee = joint(new Vector3(...hip), new Vector3(...foot), thigh, shin, new Vector3(-0.35, 0.3, 1)), m: V = [knee.x, knee.y, knee.z]
       k.rod(hip, m, 0.092, legs, k.trim, 0.07).ball(k.trim, legs, 0.071, { x: m[0], y: m[1], z: m[2] }).rod(m, foot, 0.069, legs, k.trim, 0.055).ball(k.trim, STEEL, 0.05, { x: m[0] - 0.012, y: m[1] + 0.01, z: m[2] + 0.035 })
       const b = new Kit(); boot(b, false, id === 'nonna' ? 0xf27fb2 : id === 'gaffer' ? 0x4a2f1c : BLACK); k.trim.add(b.trim.geometry(), 0x26272d, { x: foot[0], y: foot[1] - 0.07, z: foot[2] + 0.02 })
     })
     const slippers = id === 'nonna' ? 0xf27fb2 : id === 'gaffer' ? 0x4a2f1c : BLACK, b = new Kit(); boot(b, id !== 'nonna', slippers)
     built.set(id, c = {
-      frame, fork: part(k => FORKS[id](k, s), ...s.head), rider: part(RIDERS[id]), wheel: wheel(s),
+      frame: part(k => FRAMES[id](k, s)), right, fork: part(k => FORKS[id](k, s), ...s.head), rider: part(RIDERS[id]), wheel: wheel(s),
       upper: bone(arm, [0.066, 0.052], sleeve), lower: bone(fore, [0.052, 0.042], sleeve, k => k.soft(k.trim, id === 'gaffer' ? LEATHER : id === 'nonna' ? SKIN : BLACK, 0.09, 0.11, 0.1, { y: fore - 0.01 }, 0.035)),
       thigh: bone(thigh, [0.092, 0.07], legs), shin: bone(shin, [0.069, 0.055], legs, k => k.ball(k.trim, STEEL, 0.05, { y: 0.02, z: 0.035 })), boot: toCreasedNormals(b.trim.geometry(), 0.7),
     })
@@ -329,6 +328,8 @@ export class BikeModel {
   private lean = new Group()
   private fork = new Group()
   private rider = new Group()
+  /** All of whoever is on it. */
+  private crew = new Group()
   private wheels: Mesh[]
   private arms: [Mesh, Mesh][]
   private leg: [Mesh, Mesh]
@@ -343,16 +344,18 @@ export class BikeModel {
     const c = build(def.id), s = this.shape = SHAPES[def.id], coat = muddy(new MeshPhongMaterial({ vertexColors: true, color: new Color(colour).multiply(lift), specular: 0x8a8a8a, shininess: 65 }), this.mud), badge = muddy(new MeshLambertMaterial({ map: roundel(number), alphaTest: 0.5, color: lift }), this.mud), tail = new MeshBasicMaterial({ color: 0xc8322a })
     this.own = [coat, badge, tail]
     const add = (to: Group, g: BufferGeometry, m: Mesh['material'], cast = true) => { const o = new Mesh(g, m); o.castShadow = cast; o.receiveShadow = cast; to.add(o); return o }
-    for (const [to, p] of [[this.lean, c.frame], [this.fork, c.fork], [this.rider, c.rider]] as const) { add(to, p.paint, coat); add(to, p.trim, trim); add(to, p.badges, badge, false); if (p.lamp?.attributes.position.count) add(to, p.lamp, lamps, false); if (p.tail?.attributes.position.count) add(to, p.tail, tail, false) }
+    for (const [to, p] of [[this.lean, c.frame], [this.fork, c.fork], [this.rider, c.rider], [this.crew, c.right]] as const) { add(to, p.paint, coat); add(to, p.trim, trim); add(to, p.badges, badge, false); if (p.lamp?.attributes.position.count) add(to, p.lamp, lamps, false); if (p.tail?.attributes.position.count) add(to, p.tail, tail, false) }
     this.axis = new Vector3(0, Math.cos(s.rake), -Math.sin(s.rake))
     this.fork.position.set(0, ...s.head); this.rider.position.set(0, ...s.hips)
     this.wheels = [add(this.lean, c.wheel, trim), add(this.fork, c.wheel, trim)]
     this.wheels[0].position.set(0, s.wheel, s.back); this.wheels[1].position.set(0, s.wheel - s.head[0], s.front - s.head[1])
-    this.arms = [-1, 1].map(() => [add(this.lean, c.upper, trim), add(this.lean, c.lower, trim)]) as [Mesh, Mesh][]
-    this.leg = [add(this.lean, c.thigh, trim), add(this.lean, c.shin, trim)]; this.boot = add(this.lean, c.boot, trim)
+    this.arms = [-1, 1].map(() => [add(this.crew, c.upper, trim), add(this.crew, c.lower, trim)]) as [Mesh, Mesh][]
+    this.leg = [add(this.crew, c.thigh, trim), add(this.crew, c.shin, trim)]; this.boot = add(this.crew, c.boot, trim)
     this.flame = add(this.lean, flames(), fire, false); this.flame.visible = false; this.flame.position.set(...({ shovel: [-0.19, 0.38, -0.72], flo: [-0.2, 0.65, -0.84], gaffer: [-0.14, 0.27, -0.97], nonna: [-0.17, 0.23, -0.95] } as Record<Model, V>)[def.id])
-    this.lean.add(this.fork, this.rider); this.root.add(this.lean); this.root.scale.setScalar(SIZE)
+    this.crew.add(this.rider); this.lean.add(this.fork, this.crew); this.root.add(this.lean); this.root.scale.setScalar(SIZE)
   }
+  /** On its stand, with nobody on it, for the garage. */
+  park() { this.crew.visible = false; this.lean.rotation.z = 0.12; this.fork.quaternion.setFromAxisAngle(this.axis, 0.28) }
   /** Stretches two bones from one point to another. */
   private limb([a, b]: [Mesh, Mesh], from: Vector3, to: Vector3, [first, second]: number[]) {
     const mid = joint(from, to, first, second, pole, v3)
