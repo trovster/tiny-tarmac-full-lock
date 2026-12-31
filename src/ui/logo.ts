@@ -34,6 +34,8 @@ export const ICON = `
   <g fill="#a5502c" stroke="#1d1e23" stroke-width="8" stroke-linejoin="round"><path d="${DIRT}"/><g stroke-width="5">${clods('')}</g></g>`
 /** Where they stand on the logo: the flag is in the same place on every racing game, and stays inside the end of the slab under it. */
 const BIKE_AT = 'translate(566 22) scale(.94)', FLAG_AT = 'translate(860 34) scale(.95)'
+/** The tagline, and again with a narrower outline: the wide one alone leaves see-through specks inside letters like o. The words are a little closer together than usual, or there would be more between them. */
+const outlined = (text: string) => text + text.replace('stroke-width="14"', 'stroke-width="7"')
 /** The title lockup: Tiny Tarmac's road-sign slabs with the bike and the chequered flag, and a plate for the game's name. */
 export const LOGO = `<svg class="logo-art" viewBox="0 -28 1000 628" role="img" aria-label="Tiny Tarmac: Full Lock">
   <g transform="rotate(-3 500 300)">
@@ -49,5 +51,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -28 1000 628" role="img" a
     <g transform="${BIKE_AT}">${BIKE}</g>
     <path fill="#a5e08c" stroke="#26272d" stroke-width="10" stroke-linejoin="round" d="M196 416h610l-14 100H182z"/>
     <text x="494" y="497" text-anchor="middle" ${FONT} font-size="90" fill="#26272d" textLength="430" lengthAdjust="spacingAndGlyphs">FULL LOCK</text>
-    <text x="494" y="578" text-anchor="middle" ${FONT} font-size="44" fill="#fff6e4" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Turn right to go left.</text>
+    ${outlined(`<text x="494" y="578" text-anchor="middle" ${FONT} font-size="44" fill="#fff6e4" stroke="#26272d" stroke-width="14" word-spacing="-3" stroke-linejoin="round" paint-order="stroke">Turn right to go left.</text>`)}
   </g></svg>`
