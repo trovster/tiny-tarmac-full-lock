@@ -231,7 +231,7 @@ export class Game {
       else if (bike.curve && bike.slide > 0.35) this.tip('lock', 'Now steer right, and hold it!')
       if (this.lap === 3) this.tip('wide', 'Ruts on the inside? Try the loose dirt, further out')
     }
-    if (bike.charge >= 1 && !this.full) { this.sound?.play('full'); this.tip('boost', document.body.classList.contains('touch') ? 'Boost is full!' : 'Boost is full! Hold Space') }
+    if (bike.charge >= 1 && !this.full) { this.sound?.play('full'); this.tip('boost', document.body.classList.contains('touch') ? 'Boost is full!' : 'Boost is full! Hold B') }
     this.full = bike.charge >= 1
     // Facing the wrong way, and getting further.
     this.wrong = Math.abs(bike.angle) > 2 && bike.v > 3 ? this.wrong + dt : 0

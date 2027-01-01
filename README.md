@@ -49,7 +49,7 @@ Each track has three stars, for winning against three kinds of rival. A harder w
 | Steer | ← → or A D | Left thumb |
 | Throttle | ↑ or W | Go |
 | Boot down: slow, then reverse | ↓ or S | Boot |
-| Boost | Space or B | Boost |
+| Boost | B | Boost |
 | Back to the middle of the track | R | ↻ |
 | Pause / mute | P or Escape / M | Buttons |
 
